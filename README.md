@@ -191,12 +191,3 @@ This project is licensed under the MIT License.
 Harshan — https://github.com/Harshan07-web
 
 ---
-
-### Items you may want to add
-
-- Add a `.env` file template for backend configuration (database URL, CORS origins, port).
-- Add a `docker-compose.yml` to run backend, frontend, and sample APIs together.
-- Add a `CONTRIBUTING.md` with guidelines for adding new metrics or exporters.
-- Add documentation for the websocket live-metrics endpoint (`/ws` or similar) if it is implemented.
-- Add screenshots of the dashboard showing a benchmark run and results.
-- Add a `requirements-dev.txt` with test dependencies if you add tests.
