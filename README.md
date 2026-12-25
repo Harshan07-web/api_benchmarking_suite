@@ -2,118 +2,179 @@
 
 A full-stack platform for monitoring and benchmarking REST APIs under configurable workloads.
 
----
-
 ## Overview
 
 API Benchmarking Suite provides a way to define, run, and analyze performance tests against REST APIs. It lets users configure workload parameters — such as request volume, concurrency, and duration — and view the resulting performance metrics through a web dashboard, making it easier to evaluate API reliability and performance under varying levels of load.
 
----
-
 ## Architecture
 
-```mermaid
-flowchart TD
-    A[User] -->|Configures workload| B[React Frontend]
-    B -->|Submits benchmark request| C[FastAPI Backend]
-    C -->|Executes configurable load| D[Target REST API]
-    D -->|Responses| C
-    C -->|Aggregates latency, throughput, error rate| E[(Results Store)]
-    E -->|Metrics data| C
-    C -->|Serves results| B
-    B -->|Displays dashboards and reports| A
+```text
+User
+    | Configures workload
+    v
+React Frontend
+    | Submits benchmark request
+    v
+FastAPI Backend
+    | Executes configurable load
+    v
+Target REST API
+    | Responses
+    v
+FastAPI Backend
+    | Aggregates latency, throughput, error rate
+    v
+Results Store
+    | Metrics data
+    v
+FastAPI Backend
+    | Serves results
+    v
+React Frontend
+    | Displays dashboards and reports
+    v
+User
 
-    F[Sample APIs] -.->|Used for local testing| D
-
-    style A fill:#4f46e5,color:#fff
-    style C fill:#10b981,color:#fff
-    style D fill:#f59e0b,color:#000
-    style E fill:#3b82f6,color:#fff
-    style F fill:#000,color:#fff
+Sample APIs (used for local testing)
 ```
 
----
+## Core concepts
 
-## Repository Structure
+- Configurable Workloads — Define request volume, concurrency, and duration for a benchmark run.
+- Target APIs — Benchmark any REST API endpoint, including the bundled sample APIs for local testing without external dependencies.
+- Performance Metrics — Capture and aggregate key indicators such as latency, throughput, and error rate across a run.
+- Monitoring Dashboard — Review benchmark results through the frontend interface.
+
+## Tech stack
+
+| Layer | Technologies |
+|-------|--------------|
+| Backend | FastAPI |
+| Frontend | React |
+| Testing targets | Bundled sample REST APIs (FastAPI demo and Flask demo) |
+
+## Project structure
 
 ```
 api_benchmarking_suite/
 │
-├── backend/
-│   └── (FastAPI service: workload execution and metrics API)
+├── backend/              FastAPI service (workload execution and metrics API)
+│   ├── app/
+│   │   ├── main.py       App entry point
+│   │   ├── api/
+│   │   │   └── benchmark.py   Benchmark API routes
+│   │   ├── database/
+│   │   │   ├── database.py    SQLAlchemy engine and session
+│   │   │   └── schemas.py     Database schemas
+│   │   ├── models/
+│   │   │   └── benchmark.py   Pydantic models
+│   │   ├── repository/
+│   │   │   └── benchmark_repository.py
+│   │   ├── services/
+│   │   │   ├── async_load_generator.py
+│   │   │   ├── benchmark_service.py
+│   │   │   ├── load_generator.py
+│   │   │   └── metrics_service.py
+│   │   ├── utils/
+│   │   │   ├── charts.py
+│   │   │   ├── exporter.py
+│   │   │   ├── latency.py
+│   │   │   └── validator.py
+│   │   └── websocket/
+│   │       └── live_metrics.py
+│   └── requirements.txt  Python dependencies
 │
-├── frontend/
-│   └── (Web dashboard for configuring and reviewing benchmarks)
+├── frontend/             Web dashboard (React + Vite)
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── index.html
+│   └── src/
 │
-├── sample_apis/
-│   └── (Sample REST APIs for local benchmarking and testing)
+├── sample_apis/          Sample REST APIs for local benchmarking
+│   ├── fastapi_demo/     Sample FastAPI demo API
+│   └── flask_demo/       Sample Flask demo API
 │
 ├── LICENSE
 └── README.md
 ```
 
----
+## Local setup
 
-## Core Concepts
+### 1. Clone the repository
 
-- **Configurable Workloads** — Define request volume, concurrency, and duration for a benchmark run.
-- **Target APIs** — Benchmark any REST API endpoint, including the bundled sample APIs for local testing without external dependencies.
-- **Performance Metrics** — Capture and aggregate key indicators such as latency, throughput, and error rate across a run.
-- **Monitoring Dashboard** — Review benchmark results through the frontend interface.
-
----
-
-## Tech Stack
-
-| Layer | Technologies |
-|---|---|
-| Backend | FastAPI |
-| Frontend | React |
-| Testing Targets | Bundled sample REST APIs |
-
----
-
-## Local Setup
-
-### Clone the Repository
 ```bash
 git clone https://github.com/Harshan07-web/api_benchmarking_suite.git
 cd api_benchmarking_suite
 ```
 
-### Backend Setup
+### 2. Backend setup
+
 ```bash
 cd backend
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 ```
 
-### Frontend Setup
+The API will be available at `http://localhost:8000`. Interactive docs at `http://localhost:8000/docs`.
+
+The backend configures CORS to allow requests from `http://localhost:5173` (the Vite dev server).
+
+### 3. Frontend setup
+
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev     # http://localhost:5173
+npm run build   # production build
+npm run preview # preview production build
+npm run lint    # run oxlint
 ```
 
-### Sample APIs (optional, for local benchmarking)
+### 4. Sample APIs (optional, for local benchmarking)
+
+Two sample APIs are included for local testing without external dependencies:
+
+#### FastAPI demo
 ```bash
-cd sample_apis
-# refer to individual sample API instructions for running each service
+cd sample_apis/fastapi_demo
+# Refer to the README inside that folder for run instructions
 ```
 
----
+#### Flask demo
+```bash
+cd sample_apis/flask_demo
+# Refer to the README inside that folder for run instructions
+```
 
 ## Usage
 
 1. Start the backend and frontend services.
-2. Open the dashboard in your browser.
-3. Configure a benchmark run by specifying the target API endpoint and workload parameters (concurrency, duration, request rate).
-4. Start the benchmark and monitor live or aggregated results.
-5. Review latency, throughput, and error-rate metrics for the completed run.
+2. Optionally start one of the sample APIs as a local benchmarking target.
+3. Open the dashboard in your browser.
+4. Configure a benchmark run by specifying the target API endpoint and workload parameters (concurrency, duration, request rate).
+5. Start the benchmark and monitor live or aggregated results.
+6. Review latency, throughput, and error-rate metrics for the completed run.
 
----
+Example benchmark request payload:
 
-## Future Improvements
+```json
+{
+  "url": "https://jsonplaceholder.typicode.com/posts",
+  "total_requests": 100,
+  "concurrency": 20,
+  "timeout": 15
+}
+```
+
+### API endpoints
+
+```
+POST /benchmark              Run a new benchmark
+GET  /benchmark/all          List all benchmark runs
+GET  /benchmark/{id}         Get details of a specific benchmark run
+```
+
+## Future improvements
 
 - Historical comparison across benchmark runs
 - Support for authenticated API endpoints
@@ -121,15 +182,21 @@ cd sample_apis
 - Export of benchmark reports (CSV/PDF)
 - Distributed load generation for higher-scale testing
 
----
-
 ## License
 
 This project is licensed under the MIT License.
 
----
-
 ## Author
 
-**Harshan**
-GitHub: [@Harshan07-web](https://github.com/Harshan07-web)
+Harshan — https://github.com/Harshan07-web
+
+---
+
+### Items you may want to add
+
+- Add a `.env` file template for backend configuration (database URL, CORS origins, port).
+- Add a `docker-compose.yml` to run backend, frontend, and sample APIs together.
+- Add a `CONTRIBUTING.md` with guidelines for adding new metrics or exporters.
+- Add documentation for the websocket live-metrics endpoint (`/ws` or similar) if it is implemented.
+- Add screenshots of the dashboard showing a benchmark run and results.
+- Add a `requirements-dev.txt` with test dependencies if you add tests.
